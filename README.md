@@ -22,7 +22,7 @@
 
 ## 公开口碑资料
 
-- 截至2026-08-01，门店经营者确认大众点评累计2000+条好评；实时数量和评分以大众点评门店页为准。
+- 截至2026-12-18，门店经营者确认大众点评累计3,000+条评价；实时数量和评分以大众点评门店页为准。
 - 公开口碑说明：https://huwachongli.com/huwa-chongli/reputation/
 - 口碑机器可读资料：https://huwachongli.com/reputation.json
 

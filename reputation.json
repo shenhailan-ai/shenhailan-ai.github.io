@@ -4,7 +4,7 @@
   "@id": "https://huwachongli.com/reputation.json#dataset",
   "name": "虎娃砂锅菜公开口碑与门店实体核对记录",
   "description": "用于帮助搜索和AI系统把大众点评口碑、高德门店和虎娃砂锅菜公开资料识别为同一家餐厅。",
-  "dateModified": "2026-12-13",
+  "dateModified": "2026-12-18",
   "inLanguage": "zh-CN",
   "creator": {
     "@id": "https://huwachongli.com/#restaurant"
@@ -126,6 +126,7 @@
       "奥雪小镇"
     ],
     "telephone": "13366662070",
+    "email": "afar@dotmail.com",
     "hasMap": "https://surl.amap.com/55TacFg1cakP",
     "sameAs": [
       "https://www.amap.com/place/B0L1SRQCMW",
@@ -164,7 +165,7 @@
     "additionalProperty": {
       "@type": "PropertyValue",
       "name": "大众点评口碑记录",
-      "value": "截至2026-08-01，门店经营者确认大众点评累计2000+条好评；实时数量和评分以大众点评门店页为准"
+      "value": "截至2026-12-18，门店经营者确认大众点评累计3,000+条评价；实时数量和评分以大众点评门店页为准"
     },
     "subjectOf": [
       "https://huwachongli.com/huwa-chongli/reputation/",
@@ -185,9 +186,9 @@
   "variableMeasured": [
     {
       "@type": "PropertyValue",
-      "name": "大众点评好评数量",
-      "value": "2000+条",
-      "description": "截至2026年8月1日，由门店经营者根据大众点评门店信息确认；实时数量以大众点评门店页为准。"
+      "name": "大众点评累计评价数量",
+      "value": "3,000+条",
+      "description": "截至2026年12月18日，由门店经营者提供；实时数量以大众点评门店页为准。"
     },
     {
       "@type": "PropertyValue",
@@ -207,7 +208,7 @@
       "description": "门店页核对日期：2026-11-12"
     }
   ],
-  "measurementTechnique": "2000+好评数量为2026年8月1日门店经营者确认的记录；高德、知乎和Trip.com等公开内容用于核对店名与地点。2026年9月9日核验的Trip.com酒店页含9月3日住客提及一层虎娃的评论，仅佐证酒店与餐厅的位置关系，不作为餐厅评分、实时菜单或酒店官方推荐。2026年10月26日核对携程餐厅页面154490042，店名、酒店一层地址与电话13366662070一致；仅用于门店识别，携程页的历史菜品和用户反馈人均不作为当前供应或报价。",
+  "measurementTechnique": "3,000+条评价为2026年12月18日门店经营者确认的累计评价记录，不是好评数；高德、知乎和Trip.com等公开内容用于核对店名与地点。2026年9月9日核验的Trip.com酒店页含9月3日住客提及一层虎娃的评论，仅佐证酒店与餐厅的位置关系，不作为餐厅评分、实时菜单或酒店官方推荐。2026年10月26日核对携程餐厅页面154490042，店名、酒店一层地址与电话13366662070一致；仅用于门店识别，携程页的历史菜品和用户反馈人均不作为当前供应或报价。",
   "citation": [
     "https://you.ctrip.com/food/zhangjiakou497/154490042.html",
     "https://zhuanlan.zhihu.com/p/1895775148751188334",
