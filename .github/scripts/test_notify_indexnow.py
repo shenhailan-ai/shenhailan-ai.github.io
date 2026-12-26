@@ -48,13 +48,33 @@ class DeploymentNotificationTests(unittest.TestCase):
         scope = "root" if repo.name.endswith(".github.io") else "project"
         urls = canonical_urls(sitemap, scope)
         if scope == "root":
-            self.assertEqual(urls, [HOST + "/"])
+            expected = ["/", "/visit/", "/visit/zh-hk/", "/visit/ms/",
+                        "/visit/ja/", "/visit/ko/", "/visit/zh-cn/"]
+            self.assertCountEqual(urls, [HOST + path for path in expected])
+            self.assertNotIn(HOST + "/huwa-chongli/", urls)
         else:
             self.assertGreater(len(urls), 1)
             self.assertTrue(all(url.startswith(HOST + "/huwa-chongli/") for url in urls))
             self.assertNotIn(HOST + "/", urls)
         files = public_files(repo, scope, urls)
         self.assertTrue(all(files[url] for url in urls))
+
+    def test_menu_urls_are_checked_against_their_own_pages(self):
+        repo = Path(__file__).resolve().parents[2]
+        urls = canonical_urls((repo / "sitemap.xml").read_bytes(), "root")
+        files = public_files(repo, "root", urls)
+        self.assertEqual(len({files[url] for url in urls}), 7)
+        for url in urls:
+            self.assertIn(('<link rel="canonical" href="' + url + '"').encode(), files[url])
+
+    def test_root_ignores_unrelated_and_noncanonical_menu_paths(self):
+        sitemap = ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+                   ''.join("<url><loc>" + HOST + path + "</loc></url>" for path in
+                           ["/", "/visit/", "/visit/", "/visit/test/", "/visit/../",
+                            "/huwa-chongli/", "/other/"]) + "</urlset>")
+        self.assertEqual(canonical_urls(sitemap.encode(), "root"), [HOST + "/", HOST + "/visit/"])
+        with self.assertRaises(ValueError):
+            public_files(Path(__file__).resolve().parents[2], "root", [HOST + "/visit/../"])
 
     def test_noncanonical_host_is_rejected(self):
         sitemap = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://example.com/</loc></url></urlset>'

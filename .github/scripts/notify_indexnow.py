@@ -12,6 +12,10 @@ from pathlib import Path
 
 HOST = "https://huwachongli.com"
 PREFIX = "/huwa-chongli/"
+ROOT_PAGES = frozenset({
+    "/", "/visit/", "/visit/zh-hk/", "/visit/ms/", "/visit/ja/",
+    "/visit/ko/", "/visit/zh-cn/",
+})
 PAGES_PATH = "dynamic/pages/pages-build-deployment"
 REPOSITORIES = {
     "shenhailan-ai/shenhailan-ai.github.io": "root",
@@ -30,7 +34,7 @@ def canonical_urls(sitemap, scope):
             raise ValueError("Sitemap contains a non-canonical host or scheme")
         if parsed.query or parsed.fragment or not parsed.path.endswith("/"):
             raise ValueError("Sitemap contains a non-canonical page URL")
-        if (scope == "root" and parsed.path == "/") or (
+        if (scope == "root" and parsed.path in ROOT_PAGES) or (
             scope == "project" and parsed.path.startswith(PREFIX)
         ):
             urls.append(url)
@@ -48,7 +52,10 @@ def public_files(root, scope, urls):
     if scope == "root":
         files[HOST + "/feed.xml"] = (root / "feed.xml").read_bytes()
     for url in urls:
-        relative = urllib.parse.urlsplit(url).path.removeprefix(PREFIX) if scope == "project" else ""
+        path = urllib.parse.urlsplit(url).path
+        if scope == "root" and path not in ROOT_PAGES:
+            raise ValueError("Unknown homepage or menu path")
+        relative = path.removeprefix(PREFIX) if scope == "project" else path.removeprefix("/")
         files[url] = (root / relative / "index.html").read_bytes()
     return files
 
