@@ -6,6 +6,7 @@
   "alternateName": [
     "虎娃砂锅菜·崇礼土菜(崇礼翠云山店)",
     "虎娃砂锅菜·崇礼土菜(翠云山店)",
+    "Huwa Clay Pot Restaurant (Cuiyunshan)",
     "虎娃砂锅菜·龙虾小排档(崇礼翠云山店)",
     "虎娃砂锅菜·龙虾小排档",
     "虎娃砂锅菜·精酿小排档(崇礼翠云山店)"
@@ -114,7 +115,30 @@
     "云瑧金陵酒店",
     "奥雪小镇"
   ],
-  "telephone": "13366662070",
+  "telephone": "+8615030388685",
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday"
+      ],
+      "opens": "11:00",
+      "closes": "22:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [
+        "Friday",
+        "Saturday"
+      ],
+      "opens": "11:00",
+      "closes": "00:00"
+    }
+  ],
   "email": "afar@dotmail.com",
   "hasMap": "https://surl.amap.com/55TacFg1cakP",
   "sameAs": [
@@ -122,6 +146,9 @@
     "https://m.dianping.com/shop/1743046600",
     "https://map.baidu.com/mobile/webapp/place/detail/qt=inf&uid=7e4369ff178e673ff942b2e8",
     "https://you.ctrip.com/food/zhangjiakou497/154490042.html",
+    "https://www.tripadvisor.com/Restaurant_Review-g1238894-d34812460-Reviews-Huwa_Clay_Pot_Restaurant_Cuiyunshan-Chongli_County_Hebei.html",
+    "https://us.trip.com/restaurant/china/zhangjiakou/detail/huwa-clay-pot-restaurant-154490042/",
+    "https://maps.apple.com/place?place-id=H2710I3F98D0A36FD78",
     "https://www.douyin.com/user/MS4wLjABAAAA4_455VGkT1nD2g_WdB8foSsn92cZc62PLS5a9WXPcCZkR1IcRU1mED7aO6TleIGG"
   ],
   "identifier": [

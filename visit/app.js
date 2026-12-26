@@ -1,0 +1,245 @@
+(function(){
+  document.documentElement.classList.remove("no-js");
+
+  var VALID = new Set(["en", "en-menu", "en-menu2", "zh-HK", "zh-HK-menu", "zh-HK-menu2", "ms", "ms-menu", "ms-menu2", "ja", "ja-menu", "ja-menu2", "ko", "ko-menu", "ko-menu2", "zh-Hans", "zh-Hans-menu", "zh-Hans-menu2"]);
+  var UI = {"en": {"copied": "Address copied", "manualCopy": "Select and copy the Chinese address above", "kwCopied": "Search keyword copied", "kwManualCopy": "Select and copy the search keyword above", "closeZoom": "Close", "dialogLabel": "Enlarged photo", "zoomHint": "Enlarge photo"}, "zh-HK": {"copied": "地址已複製", "manualCopy": "請手動複製上方中文地址", "kwCopied": "搜店詞已複製", "kwManualCopy": "請手動複製上方搜店詞", "closeZoom": "關閉", "dialogLabel": "放大圖片預覽", "zoomHint": "放大圖片"}, "ms": {"copied": "Alamat disalin", "manualCopy": "Sila salin alamat Cina di atas secara manual", "kwCopied": "Kata kunci disalin", "kwManualCopy": "Sila salin kata kunci di atas secara manual", "closeZoom": "Tutup", "dialogLabel": "Foto dibesarkan", "zoomHint": "Besarkan foto"}, "ja": {"copied": "住所をコピーしました", "manualCopy": "上の中国語住所を手動でコピーしてください", "kwCopied": "検索語をコピーしました", "kwManualCopy": "上の検索語を手動でコピーしてください", "closeZoom": "閉じる", "dialogLabel": "拡大写真", "zoomHint": "写真を拡大"}, "ko": {"copied": "주소가 복사되었습니다", "manualCopy": "위의 중국어 주소를 직접 복사해 주세요", "kwCopied": "검색어가 복사되었습니다", "kwManualCopy": "위의 검색어를 직접 복사해 주세요", "closeZoom": "닫기", "dialogLabel": "확대 사진", "zoomHint": "사진 확대"}, "zh-Hans": {"copied": "地址已复制", "manualCopy": "请手动复制上方中文地址", "kwCopied": "搜店词已复制", "kwManualCopy": "请手动复制上方搜店词", "closeZoom": "关闭", "dialogLabel": "放大图片预览", "zoomHint": "放大图片"}};
+  var ADDR = {"en": "虎娃砂锅菜·崇礼土菜(翠云山店)\n河北省张家口市崇礼区西湾子镇大夹道沟翠云山云瑧金陵酒店一层雪具大厅", "zh-HK": "虎娃砂锅菜·崇礼土菜(翠云山店)\n河北省张家口市崇礼区西湾子镇大夹道沟翠云山云瑧金陵酒店一层雪具大厅", "ms": "虎娃砂锅菜·崇礼土菜(翠云山店)\n河北省张家口市崇礼区西湾子镇大夹道沟翠云山云瑧金陵酒店一层雪具大厅", "ja": "虎娃砂锅菜·崇礼土菜(翠云山店)\n河北省张家口市崇礼区西湾子镇大夹道沟翠云山云瑧金陵酒店一层雪具大厅", "ko": "虎娃砂锅菜·崇礼土菜(翠云山店)\n河北省张家口市崇礼区西湾子镇大夹道沟翠云山云瑧金陵酒店一层雪具大厅", "zh-Hans": "虎娃砂锅菜·崇礼土菜(翠云山店)\n河北省张家口市崇礼区西湾子镇大夹道沟翠云山云瑧金陵酒店一层雪具大厅"};
+  var KW = {"en": "虎娃 崇礼", "zh-HK": "虎娃砂鍋菜 崇禮", "ms": "虎娃 崇礼", "ja": "虎娃 崇礼", "ko": "虎娃 崇礼", "zh-Hans": "虎娃 崇礼"};
+
+  function baseLang(h){
+    return h.replace(/-menu2?$/, "") || "en";
+  }
+  function upgradePhotoTriggers(root){
+    if (!root) return;
+    var frames = root.querySelectorAll(".photo-frame[data-full]");
+    for (var i = 0; i < frames.length; i++){
+      var frame = frames[i];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "zoom-trigger";
+      btn.setAttribute("data-full", frame.getAttribute("data-full"));
+      btn.setAttribute("data-caption", frame.getAttribute("data-caption") || "");
+      btn.setAttribute("data-huwa", frame.getAttribute("data-huwa") || "");
+      btn.setAttribute("data-alt", frame.getAttribute("data-alt") || "");
+      btn.setAttribute("aria-label", frame.getAttribute("data-zoom-label") || "Enlarge photo");
+      while (frame.firstChild) btn.appendChild(frame.firstChild);
+      frame.parentNode.replaceChild(btn, frame);
+    }
+  }
+
+  function hydrateActive(id){
+    var el = document.getElementById(id);
+    if (!el) return;
+    upgradePhotoTriggers(el);
+  }
+
+  var lb = document.getElementById("lightbox");
+  var lbImg = document.getElementById("lb-img");
+  var lbCap = document.getElementById("lb-cap");
+  var lbClose = document.getElementById("lb-close");
+  var lastTrigger = null;
+
+  function isLightboxOpen(){
+    return !!(lb && (lb.open || lb.hasAttribute("open")));
+  }
+  function openLightbox(trigger){
+    if (!lb || !lbImg) return;
+    lastTrigger = trigger;
+    var lang = document.documentElement.lang || "en";
+    var u = UI[lang] || UI.en;
+    lb.setAttribute("aria-label", u.dialogLabel);
+    lbClose.textContent = u.closeZoom;
+    lbClose.setAttribute("aria-label", u.closeZoom);
+    lbImg.src = trigger.getAttribute("data-full");
+    lbImg.alt = trigger.getAttribute("data-alt") || trigger.getAttribute("data-caption") || "";
+    lbCap.textContent = trigger.getAttribute("data-caption") || "";
+    document.getElementById("lb-detail").textContent = trigger.getAttribute("data-huwa") || "";
+    if (typeof lb.showModal === "function"){
+      if (!lb.open) lb.showModal();
+    } else {
+      lb.setAttribute("open", "");
+    }
+    lb.scrollTop = 0;
+    lbClose.focus();
+  }
+  function closeLightbox(restoreFocus){
+    if (!isLightboxOpen()) return;
+    if (typeof lb.close === "function" && lb.open){
+      lb.close();
+    } else {
+      lb.removeAttribute("open");
+    }
+    lbImg.removeAttribute("src");
+    var trig = lastTrigger;
+    lastTrigger = null;
+    if (restoreFocus && trig && trig.isConnected && trig.focus){
+      trig.focus();
+    }
+  }
+
+  if (lb){
+    lb.addEventListener("cancel", function(ev){
+      ev.preventDefault();
+      closeLightbox(true);
+    });
+    lb.addEventListener("click", function(ev){
+      if (ev.target === lb) closeLightbox(true);
+    });
+    lb.addEventListener("keydown", function(ev){
+      if (ev.key !== "Tab") return;
+      var focusables = lb.querySelectorAll('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])');
+      if (!focusables.length) return;
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (ev.shiftKey){
+        if (document.activeElement === first || !lb.contains(document.activeElement)){
+          ev.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last || !lb.contains(document.activeElement)){
+          ev.preventDefault();
+          first.focus();
+        }
+      }
+    });
+  }
+  if (lbClose){
+    lbClose.addEventListener("click", function(){ closeLightbox(true); });
+  }
+
+  // Read only explicit language selections, including links saved from the original single file.
+  var local = document.documentElement.lang;
+  var index = location.protocol === "file:" ? "index.html" : "";
+  var siblings = Object.freeze({"en":"","zh-HK":"zh-hk/","ms":"ms/","ja":"ja/","ko":"ko/","zh-Hans":"zh-cn/"});
+
+  function syncRoute(){
+    closeLightbox(false);
+    var key = location.hash.slice(1);
+    var skip = key.endsWith("-heading");
+    var h = skip ? key.slice(0, -8) : key;
+    if (!VALID.has(h)) h = local;
+    var lang = baseLang(h);
+    if (lang !== local) {
+      var prefix = local === "en" ? "./" : "../";
+      var hash = h === lang && !skip ? "" : "#" + h + (skip ? "-heading" : "");
+      location.replace(prefix + siblings[lang] + index + hash);
+      return;
+    }
+    var panels = document.querySelectorAll("main > article.view");
+    for (var i=0; i<panels.length; ++i) {
+      panels[i].classList.toggle("is-view", panels[i].id === h);
+    }
+    hydrateActive(h);
+    var u = UI[local] || UI.en;
+    if (lbClose){
+      lbClose.textContent = u.closeZoom;
+      lbClose.setAttribute("aria-label", u.closeZoom);
+    }
+    if (lb) lb.setAttribute("aria-label", u.dialogLabel);
+    if (skip) document.getElementById(h + "-heading").focus();
+  }
+
+  window.addEventListener("hashchange", function(){
+    syncRoute();
+    window.scrollTo({top:0,left:0,behavior:"instant"});
+    var active = document.querySelector("main > article.is-view h1");
+    if (active && !location.hash.endsWith("-heading")) active.focus({preventScroll:true});
+  });
+  syncRoute();
+
+  document.addEventListener("click", function(ev){
+    var skip = ev.target.closest("a.skip-link");
+    if (skip){
+      var targetId = (skip.getAttribute("href") || "").slice(1);
+      var heading = document.getElementById(targetId);
+      if (heading){
+        ev.preventDefault();
+        heading.focus();
+      }
+      return;
+    }
+    var trig = ev.target.closest("button.zoom-trigger");
+    if (trig){
+      openLightbox(trig);
+      return;
+    }
+    var kwBtn = ev.target.closest("button[data-copy-kw]");
+    if (kwBtn){
+      handleCopy(kwBtn, "kw");
+      return;
+    }
+    var copyBtn = ev.target.closest("button[data-copy-lang]");
+    if (copyBtn){
+      handleCopy(copyBtn, "addr");
+    }
+  });
+
+  function selectTargetNode(code, selector){
+    var view = document.getElementById(code);
+    if (!view) return;
+    var el = view.querySelector(selector);
+    if (!el || !window.getSelection) return;
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch(e) {}
+  }
+
+  function setCopyStatus(btn, msg){
+    var wrap = btn.closest(".copy-wrap");
+    var st = wrap ? wrap.querySelector(".copy-status") : null;
+    if (st) st.textContent = msg;
+  }
+
+  function tryExecCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try {
+      ok = document.execCommand("copy") === true;
+    } catch(e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function handleCopy(btn, kind){
+    var code = (kind === "kw" ? btn.getAttribute("data-copy-kw") : btn.getAttribute("data-copy-lang")) || "en";
+    var u = UI[code] || UI.en;
+    var text = kind === "kw" ? (KW[code] || "") : (ADDR[code] || "");
+    var okMsg = kind === "kw" ? u.kwCopied : u.copied;
+    var failMsg = kind === "kw" ? u.kwManualCopy : u.manualCopy;
+    var selSelector = kind === "kw" ? ".amap-kw-text" : ".address-cn";
+
+    function onSuccess(){
+      setCopyStatus(btn, okMsg);
+      btn.focus();
+    }
+    function onFailure(){
+      selectTargetNode(code, selSelector);
+      setCopyStatus(btn, failMsg);
+      btn.focus();
+    }
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function"){
+      navigator.clipboard.writeText(text).then(onSuccess, function(){
+        if (tryExecCopy(text)) onSuccess();
+        else onFailure();
+      });
+    } else {
+      if (tryExecCopy(text)) onSuccess();
+      else onFailure();
+    }
+  }
+})();
