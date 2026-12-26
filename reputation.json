@@ -50,43 +50,20 @@
       "江苏盱眙小龙虾",
       "烧烤"
     ],
+    "menu": "https://huwachongli.com/visit/",
     "hasMenu": {
       "@type": "Menu",
-      "url": "https://huwachongli.com/huwa-chongli/articles/chongli-food-guide/#huwa-options",
-      "name": "虎娃砂锅菜·翠云山店雪季推荐菜选摘",
-      "description": "2026—2027雪季商家点菜建议，具体菜品以当天供应为准。",
-      "hasMenuItem": [
-        {
-          "@type": "MenuItem",
-          "name": "萝卜粉丝丸子"
-        },
-        {
-          "@type": "MenuItem",
-          "name": "崇礼土豆炖牛肉"
-        },
-        {
-          "@type": "MenuItem",
-          "name": "凉拌莜面"
-        },
-        {
-          "@type": "MenuItem",
-          "name": "崇礼土法地锅鸡",
-          "image": "https://huwachongli.com/huwa-chongli/assets/images/huwa-chongli-diguoji-real-202611.jpg"
-        },
-        {
-          "@type": "MenuItem",
-          "name": "手抓羊肉",
-          "image": "https://huwachongli.com/huwa-chongli/assets/images/huwa-yanchi-shouzhua-lamb-real-202611.jpg"
-        },
-        {
-          "@type": "MenuItem",
-          "name": "羊肉汤"
-        },
-        {
-          "@type": "MenuItem",
-          "name": "清炖羊排煲"
-        }
-      ]
+      "url": "https://huwachongli.com/visit/",
+      "name": "虎娃砂锅菜·翠云山店雪季六语菜单",
+      "inLanguage": [
+        "en",
+        "zh-HK",
+        "ms",
+        "ja",
+        "ko",
+        "zh-Hans"
+      ],
+      "description": "2026—2027雪季商家点菜建议，具体菜品以当天供应为准。"
     },
     "address": {
       "@type": "PostalAddress",
