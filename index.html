@@ -99,7 +99,18 @@
 .site-home .mobile-actions a{gap:.5em;flex-wrap:wrap}
 .site-home .mobile-actions a span{font-weight:500}
 @media(max-width:960px){.site-home .hw-location span+span{display:none}}
-@media(max-width:680px){html{scroll-padding-bottom:90px}.site-home .mobile-actions{bottom:max(12px,env(safe-area-inset-bottom));background:#18120f;backdrop-filter:none}}
+@media(max-width:680px){
+  .site-home .mobile-actions{position:static;margin:9px calc(50% - 50vw + 12px) 0;background:#18120f;backdrop-filter:none}
+  .site-home .site-footer{padding-bottom:max(36px,env(safe-area-inset-bottom))}
+}
+@media(max-width:680px) and (max-height:calc(528px + 75vw)){
+  .site-home .hw-visit{grid-template-areas:"photo kicker" "photo title" "addr addr" "lang lang" "quick quick" "hours hours"}
+  .site-home .mobile-actions{grid-area:quick}
+}
+@media(max-width:365px) and (max-height:512px){
+  .site-home .site-topbar__inner{min-height:66px}
+  .site-home .hw-visit{margin-top:76px}
+}
 @media(max-width:365px){.site-home .topbar-action{font-size:12px;padding:10px}.site-topbar__inner{gap:12px}}
 @media(max-width:730px) and (max-height:calc(528px + 75vw)){.hw-visit .hw-location{line-height:1.15}}
 .site-home .hw-visit{text-rendering:auto}
@@ -151,6 +162,10 @@
           <a href="/visit/ja/" lang="ja" hreflang="ja">日本語<b aria-hidden="true">→</b></a>
           <a href="/visit/ko/" lang="ko" hreflang="ko">한국어<b aria-hidden="true">→</b></a>
           <a href="/visit/zh-cn/" lang="zh-Hans" hreflang="zh-Hans">简体中文<b aria-hidden="true">→</b></a>
+        </nav>
+        <nav class="mobile-actions" aria-label="快捷联系">
+          <a href="tel:+8615030388685">电话<span lang="en">Call</span></a>
+          <a href="https://surl.amap.com/55TacFg1cakP" rel="noopener">高德导航<span lang="en">AMap</span></a>
         </nav>
         <div class="hw-winter">
           <p>周日至周四 <span lang="en">Sun–Thu</span><strong>11:00–22:00</strong></p>
@@ -325,10 +340,5 @@
       <a href="/sitemap.xml">站点地图</a>
     </div>
   </footer>
-
-  <nav class="mobile-actions" aria-label="快捷联系">
-    <a href="tel:+8615030388685">电话<span lang="en">Call</span></a>
-    <a href="https://surl.amap.com/55TacFg1cakP" rel="noopener">高德导航<span lang="en">AMap</span></a>
-  </nav>
 </body>
 </html>
