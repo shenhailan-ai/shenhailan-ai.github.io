@@ -81,8 +81,8 @@
   },
   "geo": {
     "@type": "GeoCoordinates",
-    "latitude": 40.99895170791031,
-    "longitude": 115.3075137734413
+    "latitude": 40.997253,
+    "longitude": 115.3003
   },
   "areaServed": [
     "崇礼",

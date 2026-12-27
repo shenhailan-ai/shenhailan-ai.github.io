@@ -41,7 +41,7 @@
 - 大众点评正式门店页：https://m.dianping.com/shop/1743046600
 - 百度地图仅供核对位置。电话和雪季营业时间请看本页。 https://map.baidu.com/mobile/webapp/place/detail/qt=inf&uid=7e4369ff178e673ff942b2e8
 - 高德导航：https://surl.amap.com/55TacFg1cakP
-- 坐标：40.99895170791031, 115.3075137734413
+- 坐标（WGS84，纬度、经度） 40.997253, 115.300300。对应 Tripadvisor 的餐厅位置，仅供定位酒店楼内的大致位置。到店请认准云瑧金陵翠云山酒店一层雪具大厅的虎娃红招牌。
 
 <!-- ctrip-entity:start -->
 ## 携程门店对应
