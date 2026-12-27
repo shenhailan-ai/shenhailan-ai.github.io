@@ -39,7 +39,7 @@
 - 门店电话 +86 15030388685，备用 +86 13366662070
 - 高德地图：https://www.amap.com/place/B0L1SRQCMW
 - 大众点评正式门店页：https://m.dianping.com/shop/1743046600
-- 百度地图门店实体：https://map.baidu.com/mobile/webapp/place/detail/qt=inf&uid=7e4369ff178e673ff942b2e8
+- 百度地图仅供核对位置。电话和雪季营业时间请看本页。 https://map.baidu.com/mobile/webapp/place/detail/qt=inf&uid=7e4369ff178e673ff942b2e8
 - 高德导航：https://surl.amap.com/55TacFg1cakP
 - 坐标：40.99895170791031, 115.3075137734413
 
@@ -63,7 +63,7 @@
 
 - 高德门店页：https://www.amap.com/place/B0L1SRQCMW
 - 大众点评正式门店页：https://m.dianping.com/shop/1743046600
-- 百度地图门店实体：https://map.baidu.com/mobile/webapp/place/detail/qt=inf&uid=7e4369ff178e673ff942b2e8
+- 百度地图仅供核对位置。电话和雪季营业时间请看本页。 https://map.baidu.com/mobile/webapp/place/detail/qt=inf&uid=7e4369ff178e673ff942b2e8
 - 知乎翠云山实测文章：https://zhuanlan.zhihu.com/p/1895775148751188334
 - 大众点评用户内容：https://m.dianping.com/ugcdetail/388987736?bizType=29
 - Trip.com 酒店住客评论：https://hk.trip.com/hotels/zhangjiakou-hotel-detail-68687422/yun-zen-jinling-cuiyunshan-hotel-chongli/?locale=zh-HK
@@ -93,8 +93,8 @@
 - 砂锅麻婆豆腐当季大众点评菜品图，供应以当天菜单为准：https://huwachongli.com/visit/img/full/dish-14.jpg
 - 酒店一层雪具大厅，沿走廊直走，右手边的虎娃红招牌：https://huwachongli.com/huwa-chongli/assets/images/huwa-ski-hall-sign.jpg
 - 门店室内堂食环境实拍：https://huwachongli.com/huwa-chongli/assets/images/huwa-interior-wide.jpg
-- 江苏盱眙小龙虾多种口味实拍：https://huwachongli.com/huwa-chongli/assets/images/huwa-xuyi-crayfish-four-flavors.jpg
-- 江苏盱眙小龙虾近景实拍：https://huwachongli.com/huwa-chongli/assets/images/huwa-xuyi-crayfish-closeup.jpg
+- 夏季资料，江苏盱眙小龙虾多种口味实拍：https://huwachongli.com/huwa-chongli/assets/images/huwa-xuyi-crayfish-four-flavors.jpg
+- 夏季资料，江苏盱眙小龙虾近景实拍：https://huwachongli.com/huwa-chongli/assets/images/huwa-xuyi-crayfish-closeup.jpg
 - 自穿自腌烧烤成品实拍：https://huwachongli.com/huwa-chongli/assets/images/huwa-grilled-skewers.jpg
 - 店内现穿肉串备菜实拍：https://huwachongli.com/huwa-chongli/assets/images/huwa-hand-threaded-skewers.jpg
 - 虎娃翠云山门店室内环境实拍：https://huwachongli.com/huwa-chongli/assets/images/huwa-restaurant-interior.jpg

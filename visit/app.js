@@ -232,14 +232,20 @@
       btn.focus();
     }
 
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function"){
-      navigator.clipboard.writeText(text).then(onSuccess, function(){
-        if (tryExecCopy(text)) onSuccess();
-        else onFailure();
-      });
-    } else {
+    function copyFallback(){
       if (tryExecCopy(text)) onSuccess();
       else onFailure();
     }
+
+    try {
+      var clipboard = navigator.clipboard;
+      if (clipboard && typeof clipboard.writeText === "function"){
+        clipboard.writeText(text).then(onSuccess, copyFallback);
+        return;
+      }
+    } catch (error) {
+      // Embedded browsers can block access synchronously.
+    }
+    copyFallback();
   }
 })();
