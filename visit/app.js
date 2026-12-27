@@ -39,6 +39,63 @@
   var lbClose = document.getElementById("lb-close");
   var lastTrigger = null;
 
+  var preview = null;
+  var pendingThumbnail = null;
+
+  function releasePreview(){
+    if (pendingThumbnail){
+      pendingThumbnail.removeEventListener("load", drawThumbnail);
+      pendingThumbnail = null;
+    }
+    if (preview){
+      preview.remove();
+      preview.width = 0;
+      preview = null;
+    }
+  }
+  function drawThumbnail(){
+    var thumb = pendingThumbnail;
+    if (!thumb || !thumb.naturalWidth || !thumb.naturalHeight) return;
+    // Reuse the visible photo without making a second request, even offline.
+    var surface = document.createElement("canvas");
+    surface.width = thumb.naturalWidth;
+    surface.height = thumb.naturalHeight;
+    var context = surface.getContext("2d");
+    if (!context) return;
+    context.drawImage(thumb, 0, 0);
+    surface.className = lbImg.className;
+    surface.setAttribute("role", "img");
+    surface.setAttribute("aria-label", lbImg.alt);
+    lbImg.before(surface);
+    preview = surface;
+    lbImg.style.display = "none";
+    thumb.removeEventListener("load", drawThumbnail);
+    pendingThumbnail = null;
+  }
+  function clearPhoto(){
+    releasePreview();
+    lbImg.onload = lbImg.onerror = null;
+    lbImg.removeAttribute("src");
+    lbImg.style.removeProperty("display");
+  }
+
+  function showPhoto(trigger){
+    clearPhoto();
+    pendingThumbnail = trigger.querySelector("img");
+    if (pendingThumbnail){
+      if (pendingThumbnail.complete) drawThumbnail();
+      else pendingThumbnail.addEventListener("load", drawThumbnail);
+    }
+    lbImg.onload = function(){
+      if (trigger !== lastTrigger || !lbImg.complete || !lbImg.naturalWidth) return;
+      releasePreview();
+      lbImg.style.removeProperty("display");
+    };
+    lbImg.onerror = function(){
+      if (trigger === lastTrigger && !lbImg.naturalWidth) lbImg.style.display = "none";
+    };
+    lbImg.src = trigger.getAttribute("data-full");
+  }
   function isLightboxOpen(){
     return !!(lb && (lb.open || lb.hasAttribute("open")));
   }
@@ -50,8 +107,8 @@
     lb.setAttribute("aria-label", u.dialogLabel);
     lbClose.textContent = u.closeZoom;
     lbClose.setAttribute("aria-label", u.closeZoom);
-    lbImg.src = trigger.getAttribute("data-full");
     lbImg.alt = trigger.getAttribute("data-alt") || trigger.getAttribute("data-caption") || "";
+    showPhoto(trigger);
     lbCap.textContent = trigger.getAttribute("data-caption") || "";
     document.getElementById("lb-detail").textContent = trigger.getAttribute("data-huwa") || "";
     if (typeof lb.showModal === "function"){
@@ -69,7 +126,7 @@
     } else {
       lb.removeAttribute("open");
     }
-    lbImg.removeAttribute("src");
+    clearPhoto();
     var trig = lastTrigger;
     lastTrigger = null;
     if (restoreFocus && trig && trig.isConnected && trig.focus){
@@ -130,6 +187,13 @@
     for (var i=0; i<panels.length; ++i) {
       panels[i].classList.toggle("is-view", panels[i].id === h);
     }
+    // Keep the hotel parking note across languages, without forwarding query parameters.
+    var links = document.getElementById(local).querySelectorAll(".lang-nav a[hreflang]:not([aria-current])");
+    for (var j = 0; j < links.length; j++){
+      var url = links[j].getAttribute("href").replace(/#parking$/, "");
+      if (key === "parking") url += "#parking";
+      if (links[j].getAttribute("href") !== url) links[j].setAttribute("href", url);
+    }
     hydrateActive(h);
     var u = UI[local] || UI.en;
     if (lbClose){
@@ -140,6 +204,23 @@
     if (skip) document.getElementById(h + "-heading").focus();
   }
 
+  // A language switch starts at the top navigation. On return the browser may restore
+  // that scroll position even though the shared URL points to the hotel note.
+  window.addEventListener("pageshow", function(event){
+    if (location.hash !== "#parking") return;
+    var entry = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (!event.persisted && (!entry || entry.type !== "back_forward")) return;
+    setTimeout(function(){
+      var note = document.getElementById("parking");
+      if (!note || location.hash !== "#parking" || isLightboxOpen()) return;
+      var bounds = note.getBoundingClientRect();
+      if (bounds.height && (bounds.top < 0 || bounds.bottom > innerHeight)){
+        note.tabIndex = -1;
+        note.focus({preventScroll:true});
+        note.scrollIntoView({block:"center",behavior:"instant"});
+      }
+    }, 0);
+  });
   window.addEventListener("hashchange", function(){
     syncRoute();
     // A menu visit can hide the original target before WebKit restores it.
