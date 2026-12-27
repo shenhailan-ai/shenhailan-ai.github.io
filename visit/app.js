@@ -142,6 +142,16 @@
 
   window.addEventListener("hashchange", function(){
     syncRoute();
+    // A menu visit can hide the original target before WebKit restores it.
+    if (location.hash === "#parking"){
+      var note = document.getElementById("parking");
+      if (note){
+        note.tabIndex = -1;
+        note.focus({preventScroll:true});
+        note.scrollIntoView({block:"center",behavior:"instant"});
+        return;
+      }
+    }
     window.scrollTo({top:0,left:0,behavior:"instant"});
     var active = document.querySelector("main > article.is-view h1");
     if (active && !location.hash.endsWith("-heading")) active.focus({preventScroll:true});
