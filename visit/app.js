@@ -214,6 +214,11 @@
     return ok;
   }
 
+  var copyGeneration = 0;
+  function cancelPendingCopy(){ copyGeneration++; }
+  window.addEventListener("hashchange", cancelPendingCopy);
+  window.addEventListener("pagehide", cancelPendingCopy);
+
   function handleCopy(btn, kind){
     var code = (kind === "kw" ? btn.getAttribute("data-copy-kw") : btn.getAttribute("data-copy-lang")) || "en";
     var u = UI[code] || UI.en;
@@ -221,22 +226,45 @@
     var okMsg = kind === "kw" ? u.kwCopied : u.copied;
     var failMsg = kind === "kw" ? u.kwManualCopy : u.manualCopy;
     var selSelector = kind === "kw" ? ".amap-kw-text" : ".address-cn";
+    var attempt = ++copyGeneration, origin = location.href;
+    var view = document.getElementById(code);
 
+    function stillHere(){
+      return attempt === copyGeneration && location.href === origin &&
+        view && view.contains(btn) && btn.getClientRects().length > 0 &&
+        !document.querySelector("dialog[open]");
+    }
     function onSuccess(){
+      if (!stillHere()) return;
       setCopyStatus(btn, okMsg);
-      btn.focus();
+      btn.focus({preventScroll:true});
     }
     function onFailure(){
-      selectTargetNode(code, selSelector);
+      if (!stillHere()) return;
+      btn.focus({preventScroll:true});
       setCopyStatus(btn, failMsg);
-      btn.focus();
+      selectTargetNode(code, selSelector);
+      var target = view.querySelector(selSelector), wrap = btn.closest(".copy-wrap");
+      if (!target || !wrap) return;
+      var viewport = window.visualViewport;
+      var y = viewport ? viewport.offsetTop : 0;
+      var h = viewport && viewport.height || window.innerHeight;
+      var a = target.getBoundingClientRect(), b = wrap.getBoundingClientRect();
+      var top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom);
+      if (bottom - top > h - 24) {
+        top = a.top;
+        bottom = a.bottom;
+      }
+      if (top < y + 12 || bottom > y + h - 12) {
+        var delta = bottom - top > h - 24 ? top - y - 12 : (top + bottom - h) / 2 - y;
+        window.scrollBy({top:delta, behavior:"instant"});
+      }
     }
-
     function copyFallback(){
+      if (!stillHere()) return;
       if (tryExecCopy(text)) onSuccess();
       else onFailure();
     }
-
     try {
       var clipboard = navigator.clipboard;
       if (clipboard && typeof clipboard.writeText === "function"){
