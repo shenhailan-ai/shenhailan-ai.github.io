@@ -306,7 +306,14 @@
   }
 
   var copyGeneration = 0;
-  function cancelPendingCopy(){ copyGeneration++; }
+  function cancelPendingCopy(){
+    copyGeneration++;
+    // Only the most recent action can describe what is on the clipboard.
+    var statuses = document.querySelectorAll(".copy-status");
+    for (var i = 0; i < statuses.length; i++){
+      if (statuses[i].textContent) statuses[i].textContent = "";
+    }
+  }
   window.addEventListener("hashchange", cancelPendingCopy);
   window.addEventListener("pagehide", cancelPendingCopy);
 
@@ -317,7 +324,8 @@
     var okMsg = kind === "kw" ? u.kwCopied : u.copied;
     var failMsg = kind === "kw" ? u.kwManualCopy : u.manualCopy;
     var selSelector = kind === "kw" ? ".amap-kw-text" : ".address-cn";
-    var attempt = ++copyGeneration, origin = location.href;
+    cancelPendingCopy();
+    var attempt = copyGeneration, origin = location.href;
     var view = document.getElementById(code);
 
     function stillHere(){

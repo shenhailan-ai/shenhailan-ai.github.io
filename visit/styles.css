@@ -239,7 +239,15 @@ dialog.lightbox::backdrop{background:rgba(18,14,11,.88)}
 @media print{
   body{background:#fff;padding:0}
   .view{box-shadow:none;max-width:none;padding:0}
-  .skip-link,.lang-nav,.primary-actions,.copy-btn,.copy-status,.secondary-links,.menu-tabs,dialog.lightbox{display:none!important}
+  .skip-link,.lang-nav,.primary-actions > :not(.btn-phone),.copy-btn,.copy-status,.secondary-links,.menu-tabs,dialog.lightbox,.amap-web-link{display:none!important}
+  /* Keep the number with the address and all three wayfinding photos on paper. */
+  .view:first-child{min-height:0}
+  .primary-actions{display:block;margin:6px 0 10px;break-inside:avoid}
+  .primary-actions .btn-phone{display:block;min-height:0;padding:0;border:0;background:none;font-size:13pt;text-align:left}
+  .hero-dish{display:grid;grid-template-columns:40mm 1fr;gap:5mm;align-items:center}
+  .hero-caption{margin:0}
+  .section-block{padding:8px 0}
+  .step-item img{height:49mm;object-fit:contain}
 }
 
 /* R4: AMap Chinese search keyword + independent copy control */
