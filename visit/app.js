@@ -204,6 +204,14 @@
     if (skip) document.getElementById(h + "-heading").focus();
   }
 
+  function showParking(note){
+    note.tabIndex = -1;
+    note.focus({preventScroll:true});
+    // A long route at large text sizes must start at its heading.
+    var align = note.getBoundingClientRect().height > window.innerHeight ? "start" : "center";
+    note.scrollIntoView({block:align,behavior:"instant"});
+  }
+
   // A language switch starts at the top navigation. On return the browser may restore
   // that scroll position even though the shared URL points to the hotel note.
   window.addEventListener("pageshow", function(event){
@@ -215,9 +223,7 @@
       if (!note || location.hash !== "#parking" || isLightboxOpen()) return;
       var bounds = note.getBoundingClientRect();
       if (bounds.height && (bounds.top < 0 || bounds.bottom > innerHeight)){
-        note.tabIndex = -1;
-        note.focus({preventScroll:true});
-        note.scrollIntoView({block:"center",behavior:"instant"});
+        showParking(note);
       }
     }, 0);
   });
@@ -227,9 +233,7 @@
     if (location.hash === "#parking"){
       var note = document.getElementById("parking");
       if (note){
-        note.tabIndex = -1;
-        note.focus({preventScroll:true});
-        note.scrollIntoView({block:"center",behavior:"instant"});
+        showParking(note);
         return;
       }
     }

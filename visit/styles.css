@@ -390,3 +390,12 @@ html[lang="zh-HK"] .dish-meta .dish-price{font-size:14px}
   .lightbox-detail{grid-area:2/2;line-height:1.4}
   .lightbox-close{grid-area:3/2}
 }
+
+/* Distinguish the lift up from the garage from the main entrance photos. */
+.garage-route{margin-top:16px;padding-top:16px;border-top:1px solid #e6d8c3}
+.garage-route p{margin:0;font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.garage-route bdi{color:#862817;font-weight:650}
+:lang(ko) .garage-route{word-break:keep-all}
+@media print{
+  .garage-route{display:none}
+}
