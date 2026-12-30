@@ -399,3 +399,24 @@ html[lang="zh-HK"] .dish-meta .dish-price{font-size:14px}
 @media print{
   .garage-route{display:none}
 }
+
+/* Language shortcuts belong to the shared parking destination only. */
+.parking-languages{display:none}
+@media screen{
+  #parking:target .parking-languages{
+    display:flex;flex-wrap:wrap;gap:2px;padding:0 0 6px;margin:0 0 12px;
+    border-bottom:1px solid #e6d8c3;
+  }
+  .parking-languages > *{
+    display:flex;align-items:center;justify-content:center;
+    flex:1 0 48px;min-width:max-content;min-height:48px;padding:4px 0;
+    font-size:13px;line-height:1.2;white-space:nowrap;
+    border-radius:5px;color:#5a4738;
+  }
+  .parking-languages span{background:#231b15;color:#fffaf1;font-weight:600}
+  .parking-languages a:focus-visible{outline-color:#2f79a0}
+  .parking-languages a:is(:hover,:active){background:#f1e4d1}
+}
+@media screen and (max-width:359px){
+  .parking-languages > *{font-size:12px}
+}
