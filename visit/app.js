@@ -109,6 +109,12 @@
     lbClose.setAttribute("aria-label", u.closeZoom);
     lbImg.alt = trigger.getAttribute("data-alt") || trigger.getAttribute("data-caption") || "";
     showPhoto(trigger);
+    // Keep the reviewed dish name and yuan amount intact in translated views.
+    // Direction photos share this dialog, so restore normal translation for them.
+    var isDish = !!trigger.closest(".dish-item, .hero-dish");
+    lbCap.classList.toggle("notranslate", isDish);
+    if (isDish) lbCap.setAttribute("translate", "no");
+    else lbCap.removeAttribute("translate");
     lbCap.textContent = trigger.getAttribute("data-caption") || "";
     document.getElementById("lb-detail").textContent = trigger.getAttribute("data-huwa") || "";
     if (typeof lb.showModal === "function"){
