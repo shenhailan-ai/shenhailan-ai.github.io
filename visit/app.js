@@ -298,6 +298,8 @@
     for (var i=0; i<panels.length; ++i) {
       panels[i].classList.toggle("is-view", panels[i].id === h);
     }
+    var garage = document.getElementById("parking");
+    if (garage) garage.parentElement.classList.toggle("garage-selected", key === "parking");
     // Keep the hotel parking note across languages, without forwarding query parameters.
     var links = document.getElementById(local).querySelectorAll(".lang-nav a[hreflang]:not([aria-current])");
     for (var j = 0; j < links.length; j++){

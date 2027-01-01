@@ -420,3 +420,20 @@ html[lang="zh-HK"] .dish-meta .dish-price{font-size:14px}
 @media screen and (max-width:359px){
   .parking-languages > *{font-size:12px}
 }
+
+/* The garage link saves the directions next to it. */
+.parking-note .garage-save{font-size:15px;padding-inline:0}
+@media print{
+  .parking-note .garage-save{display:none}
+  #parking:target .garage-route{display:block;padding-top:0;border-top:none;margin-top:0}
+  #parking:target .garage-route p{font-size:13pt}
+  .section-block:has(> #parking:target) > :is(h2,.hotel-finder,.steps-grid){display:none}
+  .garage-selected > h2,.garage-selected > .hotel-finder,.garage-selected > .steps-grid{display:none}
+}
+/* If scripting and parent selectors are both unavailable, print the selected route first. */
+@supports not selector(section:has(#parking)){
+  @media print{
+    .no-js .view:first-child .section-block:nth-of-type(2){display:flex;flex-direction:column}
+    .no-js #parking:target{order:-1;page-break-after:always;break-after:page}
+  }
+}
