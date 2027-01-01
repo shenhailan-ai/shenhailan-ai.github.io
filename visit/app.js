@@ -123,7 +123,9 @@
       zoomEntry = null;
     }
   }
+  var photoPanelHash;
   function resumeZoom(){
+    photoPanelHash = location.hash;
     // Reload and Forward restore the existing entry, without pushing one.
     var i = history.state && history.state.huwaZoom;
     if (!Number.isInteger(i) || i < 0 || isLightboxOpen()) return;
@@ -136,6 +138,13 @@
     openLightbox(button);
   }
   window.addEventListener("popstate", function(){
+    // Reloading the closed menu forgets the trigger. On same-panel
+    // Forward, recover it from the existing entry. A route change waits
+    // for syncRoute to select the right set of buttons first.
+    if (!zoomEntry && location.hash === photoPanelHash){
+      resumeZoom();
+      return;
+    }
     if (!zoomEntry || location.hash !== zoomEntry.hash) return;
     if (onZoomEntry()){
       resumeZoom();
