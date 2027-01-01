@@ -99,6 +99,63 @@
   function isLightboxOpen(){
     return !!(lb && (lb.open || lb.hasAttribute("open")));
   }
+  // Some in-app browsers go to the previous document instead of cancelling
+  // an open dialog. Only a real photo click can add one same-URL entry.
+  var zoomEntry = null;
+  function photoButtons(){
+    return document.querySelectorAll("article.is-view button.zoom-trigger");
+  }
+  function onZoomEntry(){
+    return zoomEntry && location.hash === zoomEntry.hash &&
+      history.state && history.state.huwaZoom === zoomEntry.index;
+  }
+  function rememberZoom(trig){
+    if (location.protocol !== "https:" && location.protocol !== "http:") return;
+    if (onZoomEntry()) return;
+    var slot = Array.prototype.indexOf.call(photoButtons(), trig);
+    if (slot < 0) return;
+    try {
+      // Only the position within this panel, never page text or a URL.
+      history.pushState({huwaZoom:slot}, "");
+      zoomEntry = {index:slot, hash:location.hash, button:trig, y:window.scrollY, active:true};
+    } catch (ignore) {
+      // A restricted webview can still show the photo and use Close.
+      zoomEntry = null;
+    }
+  }
+  function resumeZoom(){
+    // Reload and Forward restore the existing entry, without pushing one.
+    var i = history.state && history.state.huwaZoom;
+    if (!Number.isInteger(i) || i < 0 || isLightboxOpen()) return;
+    var button = photoButtons()[i];
+    if (!button) return;
+    if (!onZoomEntry() || zoomEntry.button !== button){
+      zoomEntry = {index:i, hash:location.hash, button:button, y:null, active:true};
+    }
+    zoomEntry.active = true;
+    openLightbox(button);
+  }
+  window.addEventListener("popstate", function(){
+    if (!zoomEntry || location.hash !== zoomEntry.hash) return;
+    if (onZoomEntry()){
+      resumeZoom();
+    } else if (zoomEntry.active){
+      var prior = zoomEntry;
+      prior.active = false;
+      closeLightbox(true);
+      // Some browsers restore focus and scroll after dispatching popstate.
+      setTimeout(function(){
+        if (zoomEntry !== prior || prior.active || location.hash !== prior.hash ||
+            isLightboxOpen() || !prior.button.isConnected) return;
+        if (document.activeElement === document.body) prior.button.focus({preventScroll:true});
+        // Repair an anchor reset to the top, never undo a new scroll.
+        if (prior.y > 0 && window.scrollY === 0 && document.activeElement === prior.button){
+          window.scrollTo({top:prior.y,left:0,behavior:"instant"});
+        }
+      }, 0);
+    }
+  });
+
   function openLightbox(trigger){
     if (!lb || !lbImg) return;
     lastTrigger = trigger;
@@ -136,8 +193,11 @@
     var trig = lastTrigger;
     lastTrigger = null;
     if (restoreFocus && trig && trig.isConnected && trig.focus){
-      trig.focus();
+      trig.focus({preventScroll:true});
     }
+    // A system Back has already left the photo entry. Only a local
+    // close (button, backdrop or Escape) still owns it.
+    if (restoreFocus && onZoomEntry() && trig === zoomEntry.button) history.back();
   }
 
   if (lb){
@@ -244,6 +304,7 @@
     }
     if (lb) lb.setAttribute("aria-label", u.dialogLabel);
     if (skip) document.getElementById(h + "-heading").focus();
+    resumeZoom();
   }
 
   function showParking(note){
@@ -271,6 +332,7 @@
   });
   window.addEventListener("hashchange", function(){
     syncRoute();
+    if (isLightboxOpen()) return;
     // A menu visit can hide the original target before WebKit restores it.
     if (location.hash === "#parking"){
       var note = document.getElementById("parking");
@@ -299,6 +361,7 @@
     }
     var trig = ev.target.closest("button.zoom-trigger");
     if (trig){
+      if (ev.isTrusted && !isLightboxOpen()) rememberZoom(trig);
       openLightbox(trig);
       return;
     }
