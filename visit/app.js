@@ -1,4 +1,8 @@
 (function(){
+  // A visitor may already have tabbed to a photo before the deferred script arrived.
+  var earlyPhoto = document.activeElement;
+  if (!earlyPhoto || !earlyPhoto.matches("a.photo-frame[data-full]")) earlyPhoto = null;
+  var earlyOffset = earlyPhoto && earlyPhoto.getBoundingClientRect().top;
   document.documentElement.classList.remove("no-js");
 
   var VALID = new Set(["en", "en-menu", "en-menu2", "zh-HK", "zh-HK-menu", "zh-HK-menu2", "ms", "ms-menu", "ms-menu2", "ja", "ja-menu", "ja-menu2", "ko", "ko-menu", "ko-menu2", "zh-Hans", "zh-Hans-menu", "zh-Hans-menu2"]);
@@ -10,7 +14,8 @@
     return h.replace(/-menu2?$/, "") || "en";
   }
   function upgradePhotoTriggers(root){
-    if (!root) return;
+    // Without a modal, leave the ordinary full-size links intact.
+    if (!root || !lb || !lbImg || !lbClose || typeof lb.showModal !== "function") return;
     var frames = root.querySelectorAll(".photo-frame[data-full]");
     for (var i = 0; i < frames.length; i++){
       var frame = frames[i];
@@ -24,6 +29,7 @@
       btn.setAttribute("aria-label", frame.getAttribute("data-zoom-label") || "Enlarge photo");
       while (frame.firstChild) btn.appendChild(frame.firstChild);
       frame.parentNode.replaceChild(btn, frame);
+      if (frame === earlyPhoto) earlyPhoto = btn;
     }
   }
 
@@ -434,6 +440,20 @@
   });
   prepareRoutes();
   syncRoute();
+  if (earlyPhoto && earlyPhoto.closest("article.is-view") && !isLightboxOpen() &&
+      !location.hash.endsWith("-heading")){
+    // A fragment jump can run after DOMContentLoaded. Restore the same photo once
+    // the browser has positioned the page, unless the visitor has moved on.
+    var earlyHash = location.hash;
+    requestAnimationFrame(function(){
+      var photo = earlyPhoto;
+      earlyPhoto = null;
+      if (location.hash !== earlyHash || isLightboxOpen() || !photo.closest("article.is-view") ||
+          (document.activeElement !== photo && document.activeElement !== document.body)) return;
+      photo.focus({preventScroll:true});
+      window.scrollBy({top:photo.getBoundingClientRect().top - earlyOffset,behavior:"instant"});
+    });
+  } else earlyPhoto = null;
 
   document.addEventListener("click", function(ev){
     var skip = ev.target.closest("a.skip-link");
