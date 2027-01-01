@@ -170,6 +170,42 @@
   var index = location.protocol === "file:" ? "index.html" : "";
   var siblings = Object.freeze({"en":"","zh-HK":"zh-hk/","ms":"ms/","ja":"ja/","ko":"ko/","zh-Hans":"zh-cn/"});
 
+  // Remember only the last few menu stops in this document. An entry id
+  // distinguishes Back/Forward from a fresh visit to the same menu link.
+  var menuViews = new Map();
+  var nav = window.navigation;
+  if (nav && nav.currentEntry){
+    nav.addEventListener("navigate", function(ev){
+      var entry = nav.currentEntry;
+      if (!ev.hashChange || !entry || !entry.id) return;
+      var list = document.querySelector("article.is-view .dish-list");
+      if (!list) return;
+      var page = list.parentElement;
+      var link = ev.sourceElement || document.activeElement;
+      if (!link || !page.contains(link) || !link.matches("a,button")) link = null;
+      if (link){
+        var box = link.getBoundingClientRect();
+        if (box.top < 0 || box.bottom > window.innerHeight) link = null;
+      }
+      menuViews.delete(entry.id);
+      menuViews.set(entry.id, {page:page, y:window.scrollY, link:link});
+      if (menuViews.size > 24) menuViews.delete(menuViews.keys().next().value);
+    });
+  }
+  function resumeMenu(){
+    var saved = nav && nav.currentEntry && menuViews.get(nav.currentEntry.id);
+    if (!saved || !saved.page.classList.contains("is-view")) return false;
+    window.scrollTo({top:saved.y,left:0,behavior:"instant"});
+    if (saved.link){
+      saved.link.focus({preventScroll:true});
+      var box = saved.link.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > window.innerHeight){
+        saved.link.scrollIntoView({block:"center",behavior:"instant"});
+      }
+    }
+    return true;
+  }
+
   function syncRoute(){
     closeLightbox(false);
     var key = location.hash.slice(1);
@@ -237,6 +273,7 @@
         return;
       }
     }
+    if (resumeMenu()) return;
     window.scrollTo({top:0,left:0,behavior:"instant"});
     var active = document.querySelector("main > article.is-view h1");
     if (active && !location.hash.endsWith("-heading")) active.focus({preventScroll:true});
