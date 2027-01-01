@@ -75,8 +75,60 @@
   function clearPhoto(){
     releasePreview();
     lbImg.onload = lbImg.onerror = null;
+    lb.removeAttribute("data-loading");
     lbImg.removeAttribute("src");
     lbImg.style.removeProperty("display");
+  }
+
+  // View the same route as the download without leaving an in-app browser.
+  var routeText = {"en":["Loading route…","The image couldn’t load."],"zh-HK":["正在載入路線圖…","未能載入路線圖。"],"ms":["Memuatkan peta laluan…","Peta laluan tidak dapat dimuatkan."],"ja":["道順を読み込んでいます…","画像を読み込めませんでした。"],"ko":["약도를 불러오는 중…","약도를 불러오지 못했습니다."],"zh-Hans":["正在加载路线图…","路线图加载失败。"]};
+  function routeError(message){
+    // Keep the Chinese signs identical to the lift, door and storefront.
+    var detail = document.getElementById("lb-detail");
+    detail.textContent = message + " ";
+    lbImg.alt.split(/(车库出入口|1F 电梯\/滑雪大厅|虎娃)/).forEach(function(part, i){
+      if (i % 2 === 0){
+        detail.appendChild(document.createTextNode(part));
+        return;
+      }
+      var sign = document.createElement("bdi");
+      sign.lang = "zh-Hans";
+      sign.setAttribute("translate", "no");
+      sign.textContent = part;
+      detail.appendChild(sign);
+    });
+  }
+  function prepareRoutes(){
+    if (!lb || !lbImg || !lbClose || typeof lb.showModal !== "function") return;
+    var page = document.getElementById(local);
+    var parking = document.getElementById("parking");
+    var words = routeText[local];
+    if (!page || !parking || !words) return;
+    var steps = page.querySelector(".steps-grid");
+    var garage = parking.querySelector(".garage-route");
+    function enable(row, heading, paragraphs){
+      if (!row || !heading || !paragraphs.length) return;
+      var button = row.querySelector("button.route-preview");
+      var link = row.querySelector("a[download]");
+      if (!button || !link || button.nextElementSibling !== link) return;
+      var instructions = Array.prototype.map.call(paragraphs, function(p){
+        return p.getAttribute("data-alt") || p.textContent.trim();
+      }).join(" ");
+      var title = heading.textContent.trim();
+      button.setAttribute("aria-label", button.textContent + " · " + title);
+      button.setAttribute("aria-haspopup", "dialog");
+      button.setAttribute("aria-controls", "lightbox");
+      button.setAttribute("data-full", link.getAttribute("href"));
+      button.setAttribute("data-caption", title);
+      button.setAttribute("data-alt", instructions);
+      button.className = "route-view";
+      button.disabled = false;
+      button.hidden = false;
+    }
+    if (steps) enable(page.querySelector(".steps-grid + .route-actions"),
+      steps.parentNode.querySelector("h2"), steps.querySelectorAll("[data-alt]"));
+    if (garage) enable(parking.querySelector(".route-actions"), garage.querySelector("h2"),
+      parking.querySelectorAll(".garage-route p, .order-note"));
   }
 
   function showPhoto(trigger){
@@ -86,13 +138,27 @@
       if (pendingThumbnail.complete) drawThumbnail();
       else pendingThumbnail.addEventListener("load", drawThumbnail);
     }
+    if (trigger.classList.contains("route-view")){
+      lb.setAttribute("data-loading", "");
+      document.getElementById("lb-detail").textContent = routeText[local][0];
+    }
     lbImg.onload = function(){
       if (trigger !== lastTrigger || !lbImg.complete || !lbImg.naturalWidth) return;
       releasePreview();
+      if (trigger.classList.contains("route-view")){
+        lb.removeAttribute("data-loading");
+        document.getElementById("lb-detail").textContent = "";
+      }
       lbImg.style.removeProperty("display");
     };
     lbImg.onerror = function(){
-      if (trigger === lastTrigger && !lbImg.naturalWidth) lbImg.style.display = "none";
+      if (trigger === lastTrigger && !lbImg.naturalWidth){
+        lbImg.style.display = "none";
+        if (trigger.classList.contains("route-view")){
+          lb.removeAttribute("data-loading");
+          routeError(routeText[local][1]);
+        }
+      }
     };
     lbImg.src = trigger.getAttribute("data-full");
   }
@@ -103,7 +169,7 @@
   // an open dialog. Only a real photo click can add one same-URL entry.
   var zoomEntry = null;
   function photoButtons(){
-    return document.querySelectorAll("article.is-view button.zoom-trigger");
+    return document.querySelectorAll("article.is-view button.zoom-trigger, article.is-view button.route-view");
   }
   function onZoomEntry(){
     return zoomEntry && location.hash === zoomEntry.hash &&
@@ -156,6 +222,14 @@
       setTimeout(function(){
         if (zoomEntry !== prior || prior.active || location.hash !== prior.hash ||
             isLightboxOpen() || !prior.button.isConnected) return;
+        // Some engines focus and scroll to the fragment again after Back.
+        // Repair that reset only for a route card on this same parking entry.
+        if (prior.button.classList.contains("route-view") && prior.hash === "#parking" &&
+            document.activeElement === document.getElementById("parking")){
+          prior.button.focus({preventScroll:true});
+          if (prior.y !== null) window.scrollTo({top:prior.y,left:0,behavior:"instant"});
+          return;
+        }
         if (document.activeElement === document.body) prior.button.focus({preventScroll:true});
         // Repair an anchor reset to the top, never undo a new scroll.
         if (prior.y > 0 && window.scrollY === 0 && document.activeElement === prior.button){
@@ -174,7 +248,6 @@
     lbClose.textContent = u.closeZoom;
     lbClose.setAttribute("aria-label", u.closeZoom);
     lbImg.alt = trigger.getAttribute("data-alt") || trigger.getAttribute("data-caption") || "";
-    showPhoto(trigger);
     // Keep the reviewed dish name and yuan amount intact in translated views.
     // Direction photos share this dialog, so restore normal translation for them.
     var isDish = !!trigger.closest(".dish-item, .hero-dish");
@@ -183,6 +256,8 @@
     else lbCap.removeAttribute("translate");
     lbCap.textContent = trigger.getAttribute("data-caption") || "";
     document.getElementById("lb-detail").textContent = trigger.getAttribute("data-huwa") || "";
+    lb.dataset.shape = trigger.classList.contains("route-view") ? "route" : isDish ? "dish" : "step";
+    showPhoto(trigger);
     if (typeof lb.showModal === "function"){
       if (!lb.open) lb.showModal();
     } else {
@@ -357,6 +432,7 @@
     var active = document.querySelector("main > article.is-view h1");
     if (active && !location.hash.endsWith("-heading")) active.focus({preventScroll:true});
   });
+  prepareRoutes();
   syncRoute();
 
   document.addEventListener("click", function(ev){
@@ -370,7 +446,7 @@
       }
       return;
     }
-    var trig = ev.target.closest("button.zoom-trigger");
+    var trig = ev.target.closest("button.zoom-trigger, button.route-view");
     if (trig){
       if (ev.isTrusted && !isLightboxOpen()) rememberZoom(trig);
       openLightbox(trig);
@@ -404,7 +480,13 @@
   function setCopyStatus(btn, msg){
     var wrap = btn.closest(".copy-wrap");
     var st = wrap ? wrap.querySelector(".copy-status") : null;
-    if (st) st.textContent = msg;
+    if (!st) return;
+    st.textContent = msg;
+    // Keep copy feedback out of the flow and clear only this message.
+    var id = copyGeneration;
+    window.setTimeout(function(){
+      if (id === copyGeneration) st.textContent = "";
+    }, 4700);
   }
 
   function tryExecCopy(text){
