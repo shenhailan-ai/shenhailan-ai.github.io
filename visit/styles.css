@@ -358,6 +358,8 @@ html[lang="zh-HK"] .dish-meta .dish-price{font-size:14px}
   .hours-bar span{display:inline-flex;flex-wrap:wrap;max-width:100%}
   html:is([lang="zh-Hans"],[lang="zh-HK"]) .btn-dark{font-size:13px;padding-inline:3px}
   :lang(ja) h1,:lang(ja) .dish-local{padding-inline-end:.6em}
+  /* Reserve the full closing bracket when text is enlarged. */
+  html:is([lang="zh-Hans"],[lang="zh-HK"],[lang="ja"]) :is(.btn-dark,.hours-bar strong,.hero-head h1){text-spacing-trim:space-all;text-wrap:balance}
 }
 
 /* A one-handed close control that stays in reach when a description wraps. */
