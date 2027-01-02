@@ -187,8 +187,10 @@
     var slot = Array.prototype.indexOf.call(photoButtons(), trig);
     if (slot < 0) return;
     try {
-      // Only the position within this panel, never page text or a URL.
-      history.pushState({huwaZoom:slot}, "");
+      // Preserve a menu return on reload. No page text or URL.
+      var state = {huwaZoom:slot};
+      if (menuVia) state.huwaVia = menuVia;
+      history.pushState(state, "");
       zoomEntry = {index:slot, hash:location.hash, button:trig, y:window.scrollY, active:true};
     } catch (ignore) {
       // A restricted webview can still show the photo and use Close.
@@ -374,9 +376,68 @@
     return true;
   }
 
+  // The entrance belongs to this menu visit, never to the next guest.
+  // Keep the normal menu links intact for sharing and new tabs.
+  var routeLinks = document.querySelectorAll('article.view:not(:first-child) a[href="#' + local + '"]');
+  var menuVia = "";
+  var nextMenu = null;
+  function entranceKey(key){
+    return key === "parking" || key === "entrance" ? key : "";
+  }
+  function carryEntrance(ev){
+    nextMenu = null;
+    var via = entranceKey(location.hash.slice(1)) || menuVia;
+    if (!via || ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey ||
+        ev.metaKey || ev.shiftKey || ev.altKey) return;
+    var link = ev.target.closest("a[href]");
+    if (!link || link.target || link.hasAttribute("download")) return;
+    var lang = link.hreflang || local;
+    if (link.hash !== "#" + lang + "-menu" && link.hash !== "#" + lang + "-menu2") return;
+    if (lang === local){
+      if (link.hash !== location.hash) nextMenu = {hash:link.hash, via:via};
+    } else if (nav && nav.activation && nav.currentEntry && link.closest(".lang-nav") &&
+               link.origin === location.origin && typeof nav.updateCurrentEntry === "function"){
+      // Keep the actual link usable without this script. The destination
+      // can read just the outgoing entry for an ordinary language switch.
+      try {
+        var saved = nav.currentEntry.getState();
+        if (saved == null || saved.huwaNext){
+          nav.updateCurrentEntry({state:{huwaNext:link.hash, huwaVia:via}});
+        }
+      } catch (ignore) { /* The language link still works. */ }
+    }
+  }
+  function menuArrival(){
+    var move = nav && nav.activation;
+    if (!move || move.navigationType !== "push" || !move.from ||
+        move.entry !== nav.currentEntry) return "";
+    var entry = move.from.getState();
+    return entry && entry.huwaNext === location.hash ? entranceKey(entry.huwaVia) : "";
+  }
+  function menuKey(key){
+    var via = "";
+    if (key === local + "-menu" || key === local + "-menu2"){
+      via = entranceKey(history.state && history.state.huwaVia);
+      if (!via && nextMenu && nextMenu.hash === location.hash) via = nextMenu.via;
+      if (!via) via = menuArrival();
+      if (via && history.state == null){
+        // Reuse the menu entry, so Back still takes exactly one step.
+        try { history.replaceState({huwaVia:via}, ""); }
+        catch (ignore) { /* The current page still has a usable Route link. */ }
+      }
+    }
+    nextMenu = null;
+    menuVia = via;
+    for (var n = 0; n < routeLinks.length; n++){
+      routeLinks[n].setAttribute("href", "#" + (via || local));
+    }
+    return key;
+  }
+  document.addEventListener("click", carryEntrance);
+
   function syncRoute(){
     closeLightbox(false);
-    var key = location.hash.slice(1);
+    var key = menuKey(location.hash.slice(1));
     var skip = key.endsWith("-heading");
     var h = skip ? key.slice(0, -8) : key;
     if (!VALID.has(h)) h = local;
