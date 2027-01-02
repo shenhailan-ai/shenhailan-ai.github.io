@@ -229,9 +229,9 @@
         if (zoomEntry !== prior || prior.active || location.hash !== prior.hash ||
             isLightboxOpen() || !prior.button.isConnected) return;
         // Some engines focus and scroll to the fragment again after Back.
-        // Repair that reset only for a route card on this same parking entry.
-        if (prior.button.classList.contains("route-view") && prior.hash === "#parking" &&
-            document.activeElement === document.getElementById("parking")){
+        // Repair only a fragment reset for the same photo and route.
+        if ((prior.hash === "#parking" || prior.hash === "#entrance") &&
+            document.activeElement === document.getElementById(prior.hash.slice(1))){
           prior.button.focus({preventScroll:true});
           if (prior.y !== null) window.scrollTo({top:prior.y,left:0,behavior:"instant"});
           return;
@@ -261,6 +261,18 @@
     if (isDish) lbCap.setAttribute("translate", "no");
     else lbCap.removeAttribute("translate");
     lbCap.textContent = trigger.getAttribute("data-caption") || "";
+    // Retain the hotel's official name even when the browser translates this dialog.
+    if (trigger.classList.contains("route-view") && trigger.closest("#parking")){
+      var hotel = document.querySelector("#parking .garage-route h2 span[translate=no]");
+      var title = lbCap.textContent;
+      var name = hotel && hotel.textContent;
+      var offset = name ? title.indexOf(name) : -1;
+      if (offset !== -1){
+        lbCap.textContent = title.slice(0, offset);
+        lbCap.appendChild(hotel.cloneNode(true));
+        lbCap.appendChild(document.createTextNode(title.slice(offset + name.length)));
+      }
+    }
     document.getElementById("lb-detail").textContent = trigger.getAttribute("data-huwa") || "";
     lb.dataset.shape = trigger.classList.contains("route-view") ? "route" : isDish ? "dish" : "step";
     showPhoto(trigger);
@@ -381,11 +393,11 @@
     }
     var garage = document.getElementById("parking");
     if (garage) garage.parentElement.classList.toggle("garage-selected", key === "parking");
-    // Keep the hotel parking note across languages, without forwarding query parameters.
+    // Keep the chosen entrance across languages without copying query parameters.
     var links = document.getElementById(local).querySelectorAll(".lang-nav a[hreflang]:not([aria-current])");
     for (var j = 0; j < links.length; j++){
-      var url = links[j].getAttribute("href").replace(/#parking$/, "");
-      if (key === "parking") url += "#parking";
+      var url = links[j].getAttribute("href").replace(/#(?:parking|entrance)$/, "");
+      if (key === "parking" || key === "entrance") url += "#" + key;
       if (links[j].getAttribute("href") !== url) links[j].setAttribute("href", url);
     }
     hydrateActive(h);
@@ -407,18 +419,25 @@
     note.scrollIntoView({block:align,behavior:"instant"});
   }
 
+  function showEntrance(heading){
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:"start",behavior:"instant"});
+  }
+
   // A language switch starts at the top navigation. On return the browser may restore
   // that scroll position even though the shared URL points to the hotel note.
   window.addEventListener("pageshow", function(event){
-    if (location.hash !== "#parking") return;
+    var target = location.hash;
+    if (target !== "#parking" && target !== "#entrance") return;
     var entry = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
     if (!event.persisted && (!entry || entry.type !== "back_forward")) return;
     setTimeout(function(){
-      var note = document.getElementById("parking");
-      if (!note || location.hash !== "#parking" || isLightboxOpen()) return;
+      var note = document.getElementById(target.slice(1));
+      if (!note || location.hash !== target || isLightboxOpen()) return;
       var bounds = note.getBoundingClientRect();
       if (bounds.height && (bounds.top < 0 || bounds.bottom > innerHeight)){
-        showParking(note);
+        if (target === "#parking") showParking(note);
+        else showEntrance(note);
       }
     }, 0);
   });
@@ -430,6 +449,13 @@
       var note = document.getElementById("parking");
       if (note){
         showParking(note);
+        return;
+      }
+    }
+    if (location.hash === "#entrance"){
+      var entrance = document.getElementById("entrance");
+      if (entrance){
+        showEntrance(entrance);
         return;
       }
     }

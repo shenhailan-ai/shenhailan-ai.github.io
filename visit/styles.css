@@ -404,7 +404,7 @@ html[lang="zh-HK"] .dish-meta .dish-price{font-size:14px}
 .parking-languages{display:none}
 @media screen{
   #parking:target .parking-languages, .garage-selected .parking-languages,
-  .no-js.parking-entry .parking-languages{
+  :is(.no-js.parking-entry:not(:has(:target))) .parking-languages{
     display:flex
   }
   .parking-languages{
@@ -486,4 +486,36 @@ html[lang="zh-HK"] .dish-meta .dish-price{font-size:14px}
 @media screen and (min-width:520px) and (max-height:560px) and (min-aspect-ratio:4/3){
   [data-shape] .lightbox-img{width:100%}
   [data-loading] .lightbox-detail{grid-area:1/1/4/2}
+}
+
+/* Keep the two lift directions separate on a shared garage link. */
+.entrance-return{display:none}
+@media screen{
+  /* The fragment is not a CSS target yet during a slow initial load.
+     Retire the early hint as soon as a real target exists, even if app.js failed. */
+  .no-js.front-entry:not(:has(:target)) #parking .garage-route,
+  .no-js.front-entry:not(:has(:target)) #parking .route-actions{display:none}
+  .no-js.parking-entry:not(:has(:target)) #entrance,
+  .no-js.parking-entry:not(:has(:target)) #entrance ~ :is(.hotel-finder,.steps-grid,.route-actions){display:none}
+  .no-js.parking-entry:not(:has(:target)) .entrance-return{display:inline-flex;margin-top:4px}
+  .no-js.parking-entry:not(:has(:target)) #parking .garage-route{margin-top:0;padding-top:0;border-top:0}
+  .no-js.parking-entry:not(:has(:target)) #parking .garage-route h2{padding-top:6px}
+  #parking:target > .entrance-return,
+  .garage-selected .entrance-return{display:inline-flex;margin-top:4px}
+  .garage-selected > #entrance,
+  .garage-selected > #entrance ~ .hotel-finder,
+  .garage-selected > #entrance ~ .steps-grid,
+  .garage-selected > #entrance ~ .route-actions{display:none}
+  .section-block:has(> #parking:target) > #entrance,
+  .section-block:has(> #parking:target) > #entrance ~ :is(.hotel-finder,.steps-grid,.route-actions){display:none}
+  .garage-selected #parking .garage-route,
+  #parking:target .garage-route{margin-top:0;padding-top:0;border-top:0}
+  #entrance:target ~ #parking .garage-route,
+  #entrance:target ~ #parking .route-actions{display:none}
+  #entrance{scroll-margin-top:78px}
+  #parking:target{scroll-margin-top:8px}
+  #parking:focus:not(:focus-visible){outline:none}
+  #parking:focus-visible{outline:2px solid #862817;outline-offset:2px;border-radius:4px}
+  #parking:target .garage-route h2{padding-top:6px}
+  #entrance:focus-visible{outline-offset:2px}
 }
